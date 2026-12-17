@@ -73,7 +73,7 @@ function QualificationWorkspace({ activeSectionId = 'business', onSectionChange,
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <button type="button" onClick={() => activeIndex === 0 ? onBack() : onSectionChange(qualificationSections[activeIndex - 1].id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]"><ArrowLeft size={16} aria-hidden="true" /> Back</button>
-        {activeIndex < qualificationSections.length - 1 ? <ContinueButton onClick={() => onSectionChange(qualificationSections[activeIndex + 1].id)}>Next category <ArrowRight size={16} aria-hidden="true" /></ContinueButton> : <ContinueButton onClick={onContinue}>Review Presales handover <ArrowRight size={16} aria-hidden="true" /></ContinueButton>}
+        {activeIndex < qualificationSections.length - 1 ? <ContinueButton onClick={() => onSectionChange(qualificationSections[activeIndex + 1].id)}>Next category <ArrowRight size={16} aria-hidden="true" /></ContinueButton> : <ContinueButton onClick={onContinue}>Review and submit Presales handover <ArrowRight size={16} aria-hidden="true" /></ContinueButton>}
       </div>
     </div>
   )

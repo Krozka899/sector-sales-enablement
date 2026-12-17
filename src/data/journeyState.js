@@ -1,4 +1,6 @@
 import { createInitialQualification } from './qualificationModel.js'
+import { createEmptyDeliveryState, normaliseDeliveryState } from './deliveryHandoverModel.js'
+import { createEmptyHandovers, normaliseHandovers } from '../utils/handoverLifecycle.js'
 
 export function createEmptyJourneyState() {
   return {
@@ -25,7 +27,8 @@ export function createEmptyJourneyState() {
       dependencies: [],
     },
     presalesRequired: null,
-    handoverStatus: 'not_started',
+    handovers: createEmptyHandovers(),
+    delivery: createEmptyDeliveryState(),
   }
 }
 
@@ -44,5 +47,7 @@ export function normaliseJourneyState(savedState) {
       assumptions: { ...empty.technicalDiscovery.assumptions, ...savedState.technicalDiscovery?.assumptions },
       risks: { ...empty.technicalDiscovery.risks, ...savedState.technicalDiscovery?.risks },
     },
+    handovers: normaliseHandovers(savedState.handovers),
+    delivery: normaliseDeliveryState(savedState.delivery),
   }
 }

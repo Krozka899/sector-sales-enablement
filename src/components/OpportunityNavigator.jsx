@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, Download, RotateCcw, Save, ShieldCheck, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, Download, PackageCheck, RotateCcw, Save, ShieldCheck, Wrench } from 'lucide-react'
 import { useJourney } from '../context/useJourney'
 import { usePresalesSummary } from '../context/usePresalesSummary'
 import { useReadiness } from '../context/useReadiness'
@@ -17,8 +17,10 @@ import ShapeStage from './journey/ShapeStage'
 import { createJourneyProgress } from '../utils/journeyProgress'
 import { createHandoverPack, formatHandoverPack } from '../utils/handover'
 import { downloadTextFile } from '../utils/localFiles'
+import { ReturnedHandoverBanner } from './HandoverGate'
 
 const PresalesWorkspace = lazy(() => import('./PresalesWorkspace'))
+const DeliveryWorkspace = lazy(() => import('./delivery/DeliveryWorkspace'))
 
 function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
   const { state, qualificationSummary, presalesRecommendation, setMode, setStage, setSector, resetJourney } = useJourney()
@@ -27,7 +29,7 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
   const { sales: salesReadiness, solution: solutionReadiness, nextEngagement } = useReadiness()
   const [resetPending, setResetPending] = useState(false)
   const [actionStatus, setActionStatus] = useState('')
-  const [activeSections, setActiveSections] = useState({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context' })
+  const [activeSections, setActiveSections] = useState({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context', delivery: 'context' })
   const selectedSector = findTaxonomyItem(journeySectors, state.sectorId)
   const progressModel = useMemo(() => createJourneyProgress(state), [state])
   const activeSection = activeSections[state.journeyStage] ?? null
@@ -70,13 +72,18 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
       recordPresalesEntry()
       trackEvent(ANALYTICS_EVENTS.PRESALES_MODE_SELECTED)
     }
-    if (mode === 'sales' && state.journeyStage === 'presales') setStage(state.lastSalesStage)
+    if (mode === 'delivery') {
+      setStage('delivery')
+      trackEvent(ANALYTICS_EVENTS.DELIVERY_STAGE_VIEWED)
+    }
+    if (mode === 'sales' && ['presales', 'delivery'].includes(state.journeyStage)) setStage(state.lastSalesStage)
     trackEvent(ANALYTICS_EVENTS.JOURNEY_MODE_SELECTED, { mode })
   }
 
   const goToStage = (stage) => {
-    setMode(stage === 'presales' ? 'presales' : 'sales')
+    setMode(['presales', 'delivery'].includes(stage) ? stage : 'sales')
     setStage(stage)
+    if (stage === 'delivery') trackEvent(ANALYTICS_EVENTS.DELIVERY_STAGE_VIEWED)
     if (stage === 'presales') {
       recordPresalesEntry()
       trackEvent(ANALYTICS_EVENTS.PRESALES_MODE_SELECTED)
@@ -92,14 +99,14 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
 
   const selectJourneySector = (sectorId) => {
     setSector(sectorId)
-    setActiveSections({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context' })
+    setActiveSections({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context', delivery: 'context' })
     trackEvent(ANALYTICS_EVENTS.JOURNEY_SECTOR_SELECTED, { sector: sectorId })
   }
 
   const confirmReset = () => {
     trackEvent(ANALYTICS_EVENTS.JOURNEY_RESET, { context_present: Boolean(state.sectorId || state.primarySituationId || state.businessOutcomeIds.length) })
     resetJourney()
-    setActiveSections({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context' })
+    setActiveSections({ discover: 'situation', shape: 'outcomes', qualify: 'business', presales: 'context', delivery: 'context' })
     setResetPending(false)
     window.requestAnimationFrame(() => document.getElementById('journey-sector-first')?.focus())
   }
@@ -108,13 +115,14 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
     <section id="opportunity-journey" className="min-h-screen border-y border-slate-200 bg-[#f5f6f7] py-7 sm:py-9 lg:py-10">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading eyebrow="Connected opportunity journey" title="Sales & Presales Opportunity Navigator" description="Use structured, anonymous business context to guide the conversation from early discovery through to Presales — without entering customer-identifiable information." />
+          <SectionHeading eyebrow="Connected opportunity journey" title="Sales, Presales & Delivery Opportunity Navigator" description="Use structured, anonymous business context to guide the opportunity from early discovery through Presales to a clean Delivery handover — without entering customer-identifiable information." />
           <div className="shrink-0">
             <p className="mb-1 text-[10px] font-bold tracking-wide text-slate-500 uppercase">Working perspective</p>
             <div className="rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Choose working perspective; this is not access control">
               {[
                 ['sales', 'Sales', BriefcaseBusiness],
                 ['presales', 'Presales', Wrench],
+                ['delivery', 'Delivery', PackageCheck],
               ].map(([mode, label, Icon]) => (
                 <button key={mode} type="button" aria-pressed={state.mode === mode} onClick={() => selectMode(mode)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000] ${state.mode === mode ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
                   <Icon size={16} aria-hidden="true" /> {label}
@@ -138,6 +146,8 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
             <button type="button" disabled={!hasContext} onClick={exportBrief} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#e60000] px-3 py-2 text-sm font-bold text-white hover:bg-[#bd0000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000] disabled:cursor-not-allowed disabled:opacity-45">{actionStatus === 'Opportunity brief downloaded.' ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}Export brief</button>
           </div>
         </div>
+
+        <ReturnedHandoverBanner onNavigate={navigateSection} />
 
         <OpportunityWorkspace state={state} progressModel={progressModel} activeSection={activeSection} onNavigateStage={goToStage} onNavigateSection={navigateSection}>
           {state.journeyStage === 'explore' && (
@@ -168,7 +178,10 @@ function OpportunityNavigator({ workspace, onBackToWorkspaces }) {
             <div><StageHeader eyebrow="05 Qualify" title="Build a complete structured qualification view" description="Address one concise category at a time. Unknown is useful context, and incomplete qualification never blocks Presales entry." /><QualificationWorkspace activeSectionId={activeSections.qualify} onSectionChange={(section) => navigateSection('qualify', section)} onBack={() => goToStage('prepare')} onContinue={() => navigateSection('presales', 'context')} /></div>
           )}
           {state.journeyStage === 'presales' && (
-            <div><StageHeader eyebrow="06 Presales" title="Hand structured context to Presales" description="Review inherited context, complete technical discovery progressively and shape the next structured engagement." /><Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">Loading Presales workspace…</div>}><PresalesWorkspace activeSectionId={activeSections.presales} onSectionChange={(section) => navigateSection('presales', section)} onBack={() => navigateSection('qualify', activeSections.qualify)} technicalProgress={progressModel.presales} /></Suspense></div>
+            <div><StageHeader eyebrow="06 Presales" title="Hand structured context to Presales" description="Review inherited context, complete technical discovery progressively and shape the next structured engagement." /><Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">Loading Presales workspace…</div>}><PresalesWorkspace activeSectionId={activeSections.presales} onSectionChange={(section) => navigateSection('presales', section)} onBack={() => navigateSection('qualify', activeSections.qualify)} onNavigate={navigateSection} technicalProgress={progressModel.presales} /></Suspense></div>
+          )}
+          {state.journeyStage === 'delivery' && (
+            <div><StageHeader eyebrow="07 Delivery" title="Hand a clear, accepted scope to Delivery" description="Confirm scope, commercial position, delivery approach, acceptance, service transition and ownership, then submit the handover for Delivery to accept or return." /><Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">Loading Delivery workspace…</div>}><DeliveryWorkspace activeSectionId={activeSections.delivery} onSectionChange={(section) => navigateSection('delivery', section)} onNavigate={navigateSection} onBack={() => navigateSection('presales', 'pack')} /></Suspense></div>
           )}
         </OpportunityWorkspace>
 

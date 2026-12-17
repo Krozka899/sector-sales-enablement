@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { createEmptyJourneyState, normaliseJourneyState } from '../data/journeyState'
 import { createQualificationSummary } from '../utils/qualification'
 import { createPresalesRecommendation, createRecommendations } from '../utils/recommendationRules'
+import { transitionHandover } from '../utils/handoverLifecycle'
 import { JourneyContextStore } from './journeyContextStore'
 
 function toggleId(ids, id) {
@@ -28,8 +29,7 @@ function journeyReducer(state, action) {
       return {
         ...state,
         journeyStage: action.stage,
-        lastSalesStage: action.stage === 'presales' ? state.lastSalesStage : action.stage,
-        handoverStatus: action.stage === 'presales' ? 'viewed' : state.handoverStatus,
+        lastSalesStage: ['presales', 'delivery'].includes(action.stage) ? state.lastSalesStage : action.stage,
       }
     case 'set_sector':
       if (state.sectorId === action.sectorId) return state
@@ -147,6 +147,25 @@ function journeyReducer(state, action) {
       return { ...state, technicalDiscovery: { ...state.technicalDiscovery, risks: { ...state.technicalDiscovery.risks, [action.riskId]: action.impact } } }
     case 'toggle_dependency':
       return { ...state, technicalDiscovery: { ...state.technicalDiscovery, dependencies: toggleExclusiveId(state.technicalDiscovery.dependencies, action.dependencyId, ['none_identified']) } }
+    case 'handover_transition': {
+      const current = state.handovers[action.gate]
+      if (!current) return state
+      const next = transitionHandover(current, action.action, { at: action.at, reasonIds: action.reasonIds, gate: action.gate })
+      return next === current ? state : { ...state, handovers: { ...state.handovers, [action.gate]: next } }
+    }
+    case 'set_delivery_value': {
+      const answers = state.delivery.answers
+      return { ...state, delivery: { ...state.delivery, answers: { ...answers, [action.sectionId]: { ...answers[action.sectionId], [action.fieldId]: action.value } } } }
+    }
+    case 'toggle_delivery_value': {
+      const answers = state.delivery.answers
+      const currentValues = answers[action.sectionId]?.[action.fieldId] ?? []
+      return { ...state, delivery: { ...state.delivery, answers: { ...answers, [action.sectionId]: { ...answers[action.sectionId], [action.fieldId]: toggleExclusiveId(currentValues, action.value) } } } }
+    }
+    case 'set_risk_treatment':
+      return { ...state, delivery: { ...state.delivery, riskTreatments: { ...state.delivery.riskTreatments, [action.riskId]: action.treatment } } }
+    case 'set_dependency_owner':
+      return { ...state, delivery: { ...state.delivery, dependencyOwners: { ...state.delivery.dependencyOwners, [action.dependencyId]: action.owner } } }
     case 'reset':
       return createEmptyJourneyState()
     default:
@@ -173,7 +192,8 @@ export function JourneyProvider({ children, initialState = null, workspaceKey = 
     shape: Boolean(state.primaryOutcomeId && state.transformationThemeIds.length && state.selectedCapabilityIds.length),
     prepare: Boolean(state.conversationStageId),
     qualify: qualificationSummary.status === 'ready',
-    presales: state.handoverStatus === 'viewed',
+    presales: state.handovers.sales_to_presales.status === 'accepted',
+    delivery: state.handovers.presales_to_delivery.status === 'accepted',
   }), [qualificationSummary.status, state])
 
   const recommendations = useMemo(() => createRecommendations(state), [state])
@@ -206,6 +226,11 @@ export function JourneyProvider({ children, initialState = null, workspaceKey = 
     setAssumptionStatus: (assumptionId, status) => dispatch({ type: 'set_assumption_status', assumptionId, status }),
     setRiskImpact: (riskId, impact) => dispatch({ type: 'set_risk_impact', riskId, impact }),
     toggleDependency: (dependencyId) => dispatch({ type: 'toggle_dependency', dependencyId }),
+    transitionHandover: (gate, transition, reasonIds = []) => dispatch({ type: 'handover_transition', gate, action: transition, reasonIds, at: new Date().toISOString() }),
+    setDeliveryValue: (sectionId, fieldId, answer) => dispatch({ type: 'set_delivery_value', sectionId, fieldId, value: answer }),
+    toggleDeliveryValue: (sectionId, fieldId, answer) => dispatch({ type: 'toggle_delivery_value', sectionId, fieldId, value: answer }),
+    setRiskTreatment: (riskId, treatment) => dispatch({ type: 'set_risk_treatment', riskId, treatment }),
+    setDependencyOwner: (dependencyId, owner) => dispatch({ type: 'set_dependency_owner', dependencyId, owner }),
     resetJourney: () => dispatch({ type: 'reset' }),
   }), [presalesRecommendation, progress, qualificationSummary, recommendations, state])
 
