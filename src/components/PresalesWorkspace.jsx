@@ -9,6 +9,8 @@ import { trackEvent } from '../utils/analytics'
 import { ANALYTICS_EVENTS } from '../utils/analyticsEvents'
 import { presalesWorkspaceViews } from '../data/workspaceNavigation'
 import JourneyContextSummary from './JourneyContextSummary'
+import HandoverGate from './HandoverGate'
+import { HANDOVER_GATES } from '../data/handoverLifecycle'
 import CapabilityDiscovery from './presales/CapabilityDiscovery'
 import CommonDiscovery from './presales/CommonDiscovery'
 import PresalesGovernance from './presales/PresalesGovernance'
@@ -17,10 +19,10 @@ import SolutionShapingPack from './presales/SolutionShapingPack'
 import SpecialistsView from './presales/SpecialistsView'
 import SolutionShapingView from './presales/SolutionShapingView'
 
-function PresalesWorkspace({ activeSectionId = 'context', onSectionChange, onBack, technicalProgress }) {
+function PresalesWorkspace({ activeSectionId = 'context', onSectionChange, onBack, onNavigate, technicalProgress }) {
   const { state, qualificationSummary, presalesRecommendation } = useJourney()
   const presalesWorkspaceSummary = usePresalesSummary()
-  const { solution: solutionReadiness, nextEngagement } = useReadiness()
+  const { sales: salesReadiness, solution: solutionReadiness, nextEngagement } = useReadiness()
   const trackedRef = useRef(new Set())
   const commonTarget = activeSectionId.startsWith('common:') ? activeSectionId.slice(7) : null
   const capabilityTarget = activeSectionId.startsWith('capability:') ? activeSectionId.slice(11) : null
@@ -69,6 +71,7 @@ function PresalesWorkspace({ activeSectionId = 'context', onSectionChange, onBac
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         {activeView === 'context' && (
           <div>
+            <div className="mb-4"><HandoverGate gate={HANDOVER_GATES.SALES_TO_PRESALES} readiness={salesReadiness} onNavigate={onNavigate} /></div>
             <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
               <div><p className="text-[10px] font-bold tracking-wider text-[#d90000] uppercase">Sales context received</p><h3 className="mt-1 text-xl font-bold text-slate-900">Context inherited from Sales</h3><p className="mt-2 text-sm leading-6 text-slate-600">Review what is already known before validating the technical environment. Presales does not restart the opportunity or re-enter Sales context.</p><div className="mt-4"><JourneyContextSummary compact /></div></div>
               <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="presales-inherited-title">
@@ -103,6 +106,7 @@ function PresalesWorkspace({ activeSectionId = 'context', onSectionChange, onBac
       </div>
       {activeView !== 'context' && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <button type="button" onClick={() => navigate(presalesWorkspaceViews[Math.max(0, activeIndex - 1)].id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]"><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+        {activeIndex === presalesWorkspaceViews.length - 1 && onNavigate && <button type="button" onClick={() => onNavigate('delivery', 'context')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e60000] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#bd0000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]">Prepare Delivery handover <ArrowRight size={16} aria-hidden="true" /></button>}
         {activeIndex < presalesWorkspaceViews.length - 1 && <button type="button" onClick={() => navigate(presalesWorkspaceViews[activeIndex + 1].id)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]">Continue <ArrowRight size={16} aria-hidden="true" /></button>}
       </div>}
       {activeView === 'context' && <div className="mt-4"><button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]"><ArrowLeft size={16} aria-hidden="true" /> Back to Qualify</button></div>}

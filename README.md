@@ -1,16 +1,29 @@
-# React + Vite
+# Sector Sales Enablement — Opportunity Navigator
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A privacy-first React + Vite prototype that guides an opportunity from Sales discovery through Presales to a Delivery handover, using structured selections only (no customer names or free text).
 
-Currently, two official plugins are available:
+## Journey
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Explore → Discover → Shape → Prepare → Qualify (Sales) → Presales → Delivery
 
-## React Compiler
+## Handover gates
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Each handover moves through **Draft → Submitted → Accepted**, or **Returned** with structured reasons that link back to the stage to strengthen.
 
-## Expanding the Oxlint configuration
+| Gate | Submitted by | Accepted by | Submit blocked when |
+| --- | --- | --- | --- |
+| Sales → Presales | Sales | Presales | Sales readiness has critical gaps |
+| Presales → Delivery | Presales | Delivery | Delivery readiness has critical gaps (Sales handover not accepted, technical discovery incomplete, scope/commercials/acceptance/delivery model unclear, high risks untreated) |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The Delivery stage captures agreed scope, commercial position, delivery approach, acceptance, service transition, roles and governance, risk treatment and dependency owners, and produces a Delivery Handover Pack.
+
+Key files: `src/data/handoverLifecycle.js`, `src/utils/handoverLifecycle.js`, `src/data/deliveryHandoverModel.js`, `src/utils/delivery.js`, `src/components/HandoverGate.jsx`, `src/components/delivery/DeliveryWorkspace.jsx`.
+
+## Scripts
+
+- `npm run dev` — start the dev server
+- `npm run build` — production build
+- `npm run lint` — oxlint
+- `npm test` — unit tests for readiness and handover logic (Node's built-in test runner)
+
+Workspaces are stored in the browser's local storage; this is a prototype, not a system of record.

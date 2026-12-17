@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { journeySectors, businessOutcomes, transformationThemes, vodafoneCapabilities } from '../data/journeyTaxonomies'
 import { meetingPriorities } from '../data/meetingOptions'
-import { journeyInsightStages, meetingValueSignals, presalesSignals, reportingLevels, successAreas } from '../data/measurementModel'
+import { handoverQualitySignals, journeyInsightStages, meetingValueSignals, presalesSignals, reportingLevels, successAreas } from '../data/measurementModel'
 import SectionHeading from './SectionHeading'
 import SuccessFunnel from './SuccessFunnel'
 
@@ -86,7 +86,7 @@ function MeasureSuccess({ aggregateSnapshot = null }) {
         </section>
 
         <section className="mt-7 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="journey-insights-title">
-          <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-red-50 text-[#e60000]"><BriefcaseBusiness size={19} aria-hidden="true" /></span><div><h3 id="journey-insights-title" className="text-xl font-bold text-slate-900">Where are opportunities progressing?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Aggregate stage signals can show where the connected Sales → Presales experience is helping and where users stop progressing.</p></div></div>
+          <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-red-50 text-[#e60000]"><BriefcaseBusiness size={19} aria-hidden="true" /></span><div><h3 id="journey-insights-title" className="text-xl font-bold text-slate-900">Where are opportunities progressing?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Aggregate stage signals can show where the connected Sales → Presales → Delivery experience is helping and where users stop progressing.</p></div></div>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {journeyInsightStages.map((stage, index) => <li key={stage.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold tracking-wide text-[#d90000] uppercase">Stage {index + 1}</p><h4 className="mt-1 text-sm font-bold text-slate-900">{stage.label}</h4><p className="mt-2 text-xs leading-5 text-slate-600">{stage.signal}</p></li>)}
           </ol>
@@ -121,6 +121,11 @@ function MeasureSuccess({ aggregateSnapshot = null }) {
             <div className="flex items-center gap-3"><UsersRound className="text-[#e60000]" size={20} aria-hidden="true" /><h3 id="presales-signals-title" className="text-lg font-bold text-slate-900">When is Presales being engaged?</h3></div>
             <p className="mt-3 text-sm leading-6 text-slate-600">These signals can indicate whether technical expertise enters at an appropriate point in the aggregate lifecycle. They never score individual Sales users.</p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">{presalesSignals.map((signal) => <li key={signal} className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">{signal}</li>)}</ul>
+          </section>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="handover-quality-title">
+            <div className="flex items-center gap-3"><UsersRound className="text-[#e60000]" size={20} aria-hidden="true" /><h3 id="handover-quality-title" className="text-lg font-bold text-slate-900">Are handovers landing first time?</h3></div>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Submit, accept and return events at each gate show where context is lost between Sales, Presales and Delivery. Return reasons are structured, so they can be grouped without free text.</p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">{handoverQualitySignals.map((signal) => <li key={signal} className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">{signal}</li>)}</ul>
           </section>
           <section className="rounded-2xl border border-red-200 bg-red-50/60 p-5" aria-labelledby="expansion-title">
             <div className="flex items-center gap-3"><Layers3 className="text-[#e60000]" size={20} aria-hidden="true" /><h3 id="expansion-title" className="text-lg font-bold text-slate-900">Opportunity expansion</h3></div>

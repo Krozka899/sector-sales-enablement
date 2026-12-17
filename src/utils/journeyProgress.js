@@ -2,11 +2,12 @@ import { capabilityDiscoveryModules } from '../data/capabilityDiscovery.js'
 import { commonDiscoverySections } from '../data/presalesDiscovery.js'
 import { qualificationSections } from '../data/qualificationModel.js'
 import { createTechnicalFieldGaps } from './presalesDiscovery.js'
+import { deliveryProgress } from './delivery.js'
 
-export const journeyStageOrder = ['explore', 'discover', 'shape', 'prepare', 'qualify', 'presales']
+export const journeyStageOrder = ['explore', 'discover', 'shape', 'prepare', 'qualify', 'presales', 'delivery']
 
 const stageLabels = {
-  explore: 'Explore', discover: 'Discover', shape: 'Shape', prepare: 'Prepare', qualify: 'Qualify', presales: 'Presales',
+  explore: 'Explore', discover: 'Discover', shape: 'Shape', prepare: 'Prepare', qualify: 'Qualify', presales: 'Presales', delivery: 'Delivery',
 }
 
 function hasAnswer(value) {
@@ -53,7 +54,7 @@ function presalesProgress(state) {
     { id: 'dependencies', label: 'Dependencies', addressed: state.technicalDiscovery.dependencies.length ? 1 : 0 },
   ].map((item) => ({ ...item, expected: 1, status: item.addressed ? 'complete' : 'not_started' }))
   const sections = [
-    { id: 'context', label: 'Context from Sales', addressed: state.handoverStatus === 'viewed' ? 1 : 0, expected: 1, status: state.handoverStatus === 'viewed' ? 'complete' : 'not_started' },
+    { id: 'context', label: 'Context from Sales', addressed: state.handovers.sales_to_presales.status === 'accepted' ? 1 : 0, expected: 1, status: state.handovers.sales_to_presales.status === 'accepted' ? 'complete' : 'not_started' },
     ...common,
     ...capabilities,
     ...governance,
@@ -125,6 +126,7 @@ export function createJourneyProgress(state) {
     prepare: { addressed: state.conversationStageId ? 1 : 0, expected: 1 },
     qualify: qualification,
     presales,
+    delivery: deliveryProgress(state),
   }
   const stages = journeyStageOrder.map((id) => {
     const percentage = rawStages[id].percentage ?? ratio(rawStages[id].addressed, rawStages[id].expected)

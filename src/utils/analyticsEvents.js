@@ -49,6 +49,14 @@ export const ANALYTICS_EVENTS = Object.freeze({
   OPPORTUNITY_WORKSPACE_CREATED: 'opportunity_workspace_created',
   OPPORTUNITY_WORKSPACE_OPENED: 'opportunity_workspace_opened',
   OPPORTUNITY_WORKSPACE_DELETED: 'opportunity_workspace_deleted',
+  HANDOVER_SUBMITTED: 'handover_submitted',
+  HANDOVER_ACCEPTED: 'handover_accepted',
+  HANDOVER_RETURNED: 'handover_returned',
+  HANDOVER_REOPENED: 'handover_reopened',
+  DELIVERY_STAGE_VIEWED: 'delivery_stage_viewed',
+  DELIVERY_PACK_GENERATED: 'delivery_pack_generated',
+  DELIVERY_PACK_COPIED: 'delivery_pack_copied',
+  DELIVERY_PACK_EXPORTED: 'delivery_pack_exported',
 })
 
 // This schema is both the event contract and concise internal documentation.
@@ -253,5 +261,37 @@ export const ANALYTICS_EVENT_SCHEMA = Object.freeze({
   [ANALYTICS_EVENTS.OPPORTUNITY_WORKSPACE_DELETED]: {
     properties: ['stage'],
     businessQuestion: 'At which Navigator stage are local prototype workspaces removed?',
+  },
+  [ANALYTICS_EVENTS.HANDOVER_SUBMITTED]: {
+    properties: ['gate', 'readiness_status', 'resubmission'],
+    businessQuestion: 'How often is each handover submitted, and at what readiness?',
+  },
+  [ANALYTICS_EVENTS.HANDOVER_ACCEPTED]: {
+    properties: ['gate', 'return_count'],
+    businessQuestion: 'How often is each handover accepted, and after how many returns?',
+  },
+  [ANALYTICS_EVENTS.HANDOVER_RETURNED]: {
+    properties: ['gate', 'reason'],
+    businessQuestion: 'Which structured reasons cause handovers to be returned?',
+  },
+  [ANALYTICS_EVENTS.HANDOVER_REOPENED]: {
+    properties: ['gate'],
+    businessQuestion: 'How often is a submitted or accepted handover reopened?',
+  },
+  [ANALYTICS_EVENTS.DELIVERY_STAGE_VIEWED]: {
+    properties: [],
+    businessQuestion: 'How often do opportunities reach the Delivery handover stage?',
+  },
+  [ANALYTICS_EVENTS.DELIVERY_PACK_GENERATED]: {
+    properties: ['readiness_status'],
+    businessQuestion: 'How often is a Delivery Handover Pack generated, and at what readiness?',
+  },
+  [ANALYTICS_EVENTS.DELIVERY_PACK_COPIED]: {
+    properties: ['readiness_status'],
+    businessQuestion: 'How often is the Delivery Handover Pack copied?',
+  },
+  [ANALYTICS_EVENTS.DELIVERY_PACK_EXPORTED]: {
+    properties: ['readiness_status'],
+    businessQuestion: 'How often is the Delivery Handover Pack downloaded?',
   },
 })

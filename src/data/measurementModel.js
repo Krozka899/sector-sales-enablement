@@ -29,6 +29,8 @@ export const engagementFunnel = [
   { label: 'Meeting Brief Generated', event: ANALYTICS_EVENTS.MEETING_BRIEF_GENERATED, signal: 'Active usage' },
   { label: 'Meeting Brief Copied', event: ANALYTICS_EVENTS.MEETING_BRIEF_COPIED, signal: 'High engagement' },
   { label: 'Presales Engaged', event: ANALYTICS_EVENTS.PRESALES_HANDOVER_VIEWED, signal: 'Presales engagement' },
+  { label: 'Presales Handover Accepted', event: ANALYTICS_EVENTS.HANDOVER_ACCEPTED, signal: 'Handover quality', propertyFilter: 'gate = sales_to_presales' },
+  { label: 'Delivery Handover Accepted', event: ANALYTICS_EVENTS.HANDOVER_ACCEPTED, signal: 'Delivery handover', propertyFilter: 'gate = presales_to_delivery' },
   { label: 'Useful Feedback', event: ANALYTICS_EVENTS.MEETING_BRIEF_FEEDBACK, signal: 'Perceived value', propertyFilter: 'rating = useful' },
 ]
 
@@ -39,6 +41,7 @@ export const journeyInsightStages = [
   { id: 'prepare', label: 'Prepare', signal: 'A customer conversation is being actively prepared.' },
   { id: 'qualify', label: 'Qualify', signal: 'The opportunity has sufficient structure for deeper engagement.' },
   { id: 'presales', label: 'Presales', signal: 'Technical expertise has been brought into the opportunity.' },
+  { id: 'delivery', label: 'Delivery', signal: 'Scope, commercials and ownership are being handed to Delivery.' },
 ]
 
 export const presalesSignals = [
@@ -47,6 +50,14 @@ export const presalesSignals = [
   'Qualification readiness',
   'Specialist and workshop recommendations',
   'Presales handover generation',
+]
+
+export const handoverQualitySignals = [
+  'Handovers submitted per gate',
+  'First-time acceptance rate per gate',
+  'Return reasons by gate',
+  'Resubmissions before acceptance',
+  'Delivery Handover Packs generated',
 ]
 
 export const meetingValueSignals = [
@@ -58,7 +69,7 @@ export const meetingValueSignals = [
   'Structured reasons the brief could improve',
 ]
 
-export const reportingLevels = ['Reach', 'Exploration', 'Intent', 'Active Usage', 'High Engagement', 'Presales Engagement', 'Perceived Value']
+export const reportingLevels = ['Reach', 'Exploration', 'Intent', 'Active Usage', 'High Engagement', 'Presales Engagement', 'Handover Quality', 'Delivery Handover', 'Perceived Value']
 
 export const emptyAggregateMeasurement = Object.freeze({
   funnelCounts: {},

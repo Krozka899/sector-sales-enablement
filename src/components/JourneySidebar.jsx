@@ -2,10 +2,12 @@ import { Check, Circle, LockKeyhole } from 'lucide-react'
 import { qualificationSections } from '../data/qualificationModel'
 import { discoverWorkspaceSections, presalesWorkspaceViews, shapeWorkspaceSections } from '../data/workspaceNavigation'
 import { capabilityDiscoveryModules } from '../data/capabilityDiscovery'
+import { deliveryWorkspaceViews } from '../data/deliveryHandoverModel'
+import { deliverySectionStatus } from '../utils/delivery'
 import { commonDiscoverySections } from '../data/presalesDiscovery'
 
 const stages = [
-  ['explore', 'Explore'], ['discover', 'Discover'], ['shape', 'Shape'], ['prepare', 'Prepare'], ['qualify', 'Qualify'], ['presales', 'Presales'],
+  ['explore', 'Explore'], ['discover', 'Discover'], ['shape', 'Shape'], ['prepare', 'Prepare'], ['qualify', 'Qualify'], ['presales', 'Presales'], ['delivery', 'Delivery'],
 ]
 
 function sectionStatus(stage, sectionId, state, progressModel) {
@@ -17,6 +19,7 @@ function sectionStatus(stage, sectionId, state, progressModel) {
     const addressed = { outcomes: Boolean(state.primaryOutcomeId), themes: state.transformationThemeIds.length > 0, capabilities: state.selectedCapabilityIds.length > 0, guidance: state.selectedCapabilityIds.length > 0 }
     return addressed[sectionId] ? 'complete' : 'not_started'
   }
+  if (stage === 'delivery') return deliverySectionStatus(state, sectionId)
   if (stage === 'qualify') return progressModel.qualification.sections.find((section) => section.id === sectionId)?.status ?? 'not_started'
   if (stage === 'presales') {
     if (sectionId === 'common' || sectionId === 'capabilities') {
@@ -36,6 +39,7 @@ function stageSections(stage, state) {
   if (stage === 'discover') return discoverWorkspaceSections
   if (stage === 'shape') return shapeWorkspaceSections
   if (stage === 'qualify') return qualificationSections.map(({ id, label }) => ({ id, label }))
+  if (stage === 'delivery') return deliveryWorkspaceViews
   if (stage === 'presales') {
     const capabilityIds = [...new Set([...(state.selectedCapabilityIds ?? []), ...(state.technicalDiscovery.presalesAddedCapabilityIds ?? [])])]
     const dynamicCapabilities = capabilityIds.filter((id) => capabilityDiscoveryModules[id]).map((id) => ({ id: `capability:${id}`, label: capabilityDiscoveryModules[id].label }))
@@ -53,13 +57,14 @@ function JourneySidebar({ state, progressModel, activeSection, onNavigateStage, 
     prepare: progressModel.stages[1].percentage === 100,
     qualify: progressModel.stages[2].percentage === 100,
     presales: progressModel.stages[0].percentage === 100,
+    delivery: progressModel.stages[0].percentage === 100,
   }
   const sections = stageSections(state.journeyStage, state)
 
   return (
     <nav aria-label="Opportunity journey navigation" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <div className="overflow-x-auto pb-1">
-        <ol className="flex min-w-max gap-2 md:grid md:min-w-0 md:grid-cols-6">
+        <ol className="flex min-w-max gap-2 md:grid md:min-w-0 md:grid-cols-7">
           {stages.map(([id, label], index) => {
             const stage = progressModel.stages[index]
             const current = state.journeyStage === id
